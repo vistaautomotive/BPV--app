@@ -13,6 +13,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12161b;--panel:#191e25;--ink:#e7eaee;--muted:#9aa3ad;--line:#2a313a;--accent:#e0682e;--ok:#4caf7a;--warn:#e0a040}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#12161b;--panel:#191e25;--ink:#e7eaee;--muted:#9aa3ad;--line:#2a313a;--accent:#e0682e;--ok:#4caf7a;--warn:#e0a040}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 a{color:var(--accent)}
 .top{background:var(--accent);color:#fff;padding:28px max(5vw,18px) 22px}
@@ -70,7 +71,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
  <div class="cta"><a href="./">App openen</a><a class="ghost" href="animatie.html">Bekijk de animatie (1 min)</a></div>
 </header>
 <nav class="scroll" aria-label="Onderdelen">
- <a href="#installeren">Installeren</a><a href="#lijst">Lijst invoeren</a><a href="#telefoon">Naar je telefoon</a><a href="#rijden">Route rijden</a><a href="#notities">Berichten</a><a href="#verslag">Verslag</a><a href="#backup">Back-up</a>
+ <a href="#installeren">Installeren</a><a href="#eduarte">Lijst uit Eduarte</a><a href="#lijst">Lijst invoeren</a><a href="#telefoon">Naar je telefoon</a><a href="#rijden">Route rijden</a><a href="#notities">Berichten</a><a href="#verslag">Verslag</a><a href="#backup">Back-up</a>
 </nav>
 <main>
 
@@ -84,9 +85,23 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
  <p class="tip"><b>Belangrijk:</b> zet de app echt op je beginscherm. Een iPhone kan gegevens van losse websites na een week ongebruikt wissen; vanaf het beginscherm niet.</p>
 </section>
 
+<section id="eduarte">
+ <h2><span class="n">2</span>BPV-lijst uit Eduarte halen</h2>
+ <p class="lead">Doe dit op je laptop. Je krijgt een Excel-bestand met alle BPV-plekken van je groepen.</p>
+ <ol class="st">
+  <li><div>Open Eduarte en ga naar <span class="ui">Groep</span>.</div></li>
+  <li><div>Kies <span class="ui">Rapportages</span> en daarna <span class="ui">BO rapportages</span>.</div></li>
+  <li><div>Zoek <b>VIS.BM.R04 BPV Deelnames</b> en klik op het <b>Excel-icoon</b> ernaast.</div></li>
+  <li><div>Selecteer de groepen die je wilt bezoeken (bijvoorbeeld TMT.HAO34A) en klik op <span class="ui">Opslaan</span>.</div></li>
+  <li><div>Het bestand verschijnt in de <b>rechterkolom onder Rapportages</b>. Klik erop om het te downloaden. Staat het er nog niet, wacht dan even.</div></li>
+  <li><div>Het bestand <i>VIS_BM_R04_BPV_Deelnames….xlsx</i> staat nu in je map <b>Downloads</b>. Lees het in de app in bij <span class="ui">Beheer</span> (zie stap 3).</div></li>
+ </ol>
+ <p class="tip"><b>Privacy:</b> het bestand bevat namen en adressen van studenten. Verwijder het uit Downloads als je het in de app hebt ingelezen.</p>
+</section>
+
 <section id="lijst">
- <h2><span class="n">2</span>Nieuwe lijst invoeren</h2>
- <p class="lead">Het makkelijkst op je laptop. Gebruik de export <i>BPV Deelnames</i> of een eigen Excel met deelnemer, bedrijf en adres.</p>
+ <h2><span class="n">3</span>Nieuwe lijst invoeren</h2>
+ <p class="lead">Het makkelijkst op je laptop. Gebruik de export <i>BPV Deelnames</i> uit Eduarte (stap 2) of een eigen Excel met deelnemer, bedrijf en adres.</p>
  <ol class="st">
   <li><div>Ga naar <span class="ui">Beheer</span> en sleep je Excel-bestand in het vak, of kies het bestand.</div></li>
   <li><div>Bij <b>Kolommen</b> staat een groen <span class="ui ok">in orde</span>? Dan hoef je niets te doen. Oranje: klap open en kies de juiste kolom.</div></li>
@@ -98,7 +113,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
 </section>
 
 <section id="telefoon">
- <h2><span class="n">3</span>Lijst naar je telefoon of collega</h2>
+ <h2><span class="n">4</span>Lijst naar je telefoon of collega</h2>
  <ol class="st">
   <li><div>Klik in <span class="ui">Beheer</span> bij je lijst op <span class="ui">Delen</span>. Je krijgt een bestand <i>BPV-lijst ….json</i>.</div></li>
   <li><div>Stuur dat bestand naar jezelf of een collega, bijvoorbeeld via Teams of mail.</div></li>
@@ -108,7 +123,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
 </section>
 
 <section id="rijden">
- <h2><span class="n">4</span>Route rijden</h2>
+ <h2><span class="n">5</span>Route rijden</h2>
  <p class="lead">Op het tabblad <b>Route</b> staat bovenaan steeds je volgende bezoek.</p>
  <ol class="st">
   <li><div><span class="ui pri">Navigeer</span> opent Google Maps met het adres.</div></li>
@@ -128,7 +143,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
 </section>
 
 <section id="notities">
- <h2><span class="n">5</span>Bericht inspreken</h2>
+ <h2><span class="n">6</span>Bericht inspreken</h2>
  <ol class="st">
   <li><div>Tik bij het bezoek op <span class="ui">Bericht</span>.</div></li>
   <li><div>Tik in het tekstvak en gebruik de <b>microfoon op je toetsenbord</b>, of de knop <span class="ui">Inspreken</span> als die zichtbaar is.</div></li>
@@ -138,12 +153,12 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
 </section>
 
 <section id="verslag">
- <h2><span class="n">6</span>Word-verslag</h2>
+ <h2><span class="n">7</span>Word-verslag</h2>
  <p class="lead">Ga naar <b>Notities</b> en tik op <span class="ui dark">Word-verslag downloaden</span>. Je krijgt één Word-bestand met per student alle berichten, het bedrijf en of het bezoek gedaan is.</p>
 </section>
 
 <section id="backup">
- <h2><span class="n">7</span>Back-up maken</h2>
+ <h2><span class="n">8</span>Back-up maken</h2>
  <p class="lead">De app bewaart alles alleen op het apparaat waar je hem gebruikt. Er is geen server.</p>
  <ol class="st">
   <li><div>Ga naar <span class="ui">Beheer</span> en tik op <span class="ui">Back-up maken</span>. Bewaar het bestand op een veilige plek (bijv. je OneDrive).</div></li>
