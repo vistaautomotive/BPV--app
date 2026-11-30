@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BPV">
+<title>BPV-bezoeken</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;--bg:#f3f4f1;--panel:#fff;--ink:#1d2733;--muted:#5d6874;--line:#dde1dc;--accent:#c2410c;--accent-ink:#fff;--ok:#2f7d4f;--warn:#a15c00;
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:"Arial Narrow","Roboto Condensed",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#12161b;--panel:#191e25;--ink:#e7eaee;--muted:#9aa3ad;--line:#2a313a;--accent:#e0682e;--ok:#4caf7a;--warn:#e0a040;color-scheme:dark}
+ .leaflet-tile-pane{filter:brightness(.8) contrast(1.1)}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.app{display:grid;height:100vh;height:100dvh;grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--panel);border-bottom:1px solid var(--line);
+ padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px))}
+h1{font:700 21px/1.1 var(--display);margin:0;flex:1}
+.prog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.bar{width:90px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.tabs{display:flex;gap:4px}
+.tab{border:0;background:none;padding:8px 12px;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px;min-height:40px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.tab svg{width:20px;height:20px}
+.side{overflow:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border-right:1px solid var(--line);padding-bottom:30px}
+.mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0;background:#dfe5e8}
+.ctrls{position:absolute;z-index:500;top:10px;right:10px;display:flex;gap:6px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 13px;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.pad{padding:14px 16px}
+h2{font:700 20px/1.1 var(--display);margin:0 0 8px}
+h3{font:700 17px/1.2 var(--display);margin:0}
+.m{color:var(--muted);font-size:14px}
+.chip{font:700 15px var(--display);color:var(--accent-ink);background:var(--accent);border-radius:999px;text-align:center;padding:2px 8px;min-width:38px;display:inline-block}
+.chip.done{background:var(--ok)}
+.next{margin:14px 16px;border:2px solid var(--accent);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.next .lab{font:700 13px var(--display);letter-spacing:.04em;color:var(--accent);margin-bottom:6px}
+.next h3{font-size:24px}
+.next .stud{margin:8px 0 4px;font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.grp{font:700 13px var(--display);letter-spacing:.05em;color:var(--muted);padding:14px 16px 4px;text-transform:uppercase}
+.card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer}
+.card.sel{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.card.isdone .b{text-decoration:line-through;opacity:.6}
+.b{font-weight:600;line-height:1.25}
+.chk{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:transparent}
+.chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.chk svg{width:22px;height:22px}
+.nbadge{font:700 12px var(--display);background:var(--ink);color:var(--panel);border-radius:999px;padding:0 6px;margin-left:4px}
+.empty{padding:30px 16px;color:var(--muted);text-align:center}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 16px;white-space:pre-wrap}
+.note .d{font-size:12px;color:var(--muted);white-space:normal;display:flex;gap:8px;margin-bottom:2px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-weight:600;font-size:14px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;margin-bottom:10px}
+.drop.over{border-color:var(--accent)}
+.map-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14px;margin:8px 0 14px}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps>li{counter-increment:s;padding:12px 0;border-top:1px solid var(--line)}
+.steps>li>h3::before{content:counter(s);display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:14px;align-items:center;justify-content:center;margin-right:8px}
+.prev{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.tag{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.tag.adres,.tag.handmatig{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.postcode,.tag.plaats,.tag.geen{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.mv{display:flex;gap:2px}.mv button{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:36px;height:36px;cursor:pointer}
+.li{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.li .b{flex:1 1 160px}
+.lbl{font:700 14px var(--display);color:var(--accent-ink);background:var(--accent);border:2px solid #fff;border-radius:999px;height:24px;display:flex;align-items:center;justify-content:center;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+.lbl.done{background:var(--ok)}.lbl.on{box-shadow:0 0 0 3px var(--ink);transform:scale(1.2)}.lbl.low{background:var(--warn)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+.leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.35}
+.pop .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pop .btn{min-height:36px;padding:6px 10px;font-size:13px}
+dialog{border:0;padding:0;border-radius:14px;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--panel);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100dvh - 20px)}
+.dh{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.dh .x{margin-left:auto;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--muted);min-width:44px;min-height:44px}
+.db{overflow:auto;padding:10px 0;min-height:0}
+.df{display:flex;gap:8px;align-items:center;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);flex-wrap:wrap}
+.df textarea{flex:1 1 100%}
+.st{font-size:13px;color:var(--muted);flex:1}
+.mic.live{background:#b42318;border-color:#b42318;color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:8px;font-size:14px;z-index:3000;max-width:calc(100vw - 32px)}
+.warnbox{margin:12px 16px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,var(--panel));font-size:14px}
+.wait{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media (max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ header .tabs{display:none}
+ .side,.mapwrap{grid-column:1;grid-row:2;border:0}
+ .app:not(.showmap) .mapwrap{display:none}
+ .app.showmap .side{display:none}
+ nav.bottom{display:flex}
+}
+nav.bottom{display:none;grid-column:1;grid-row:3;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+nav.bottom .tab{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;flex:1;min-height:52px;border-radius:10px}
+nav.bottom .tab[aria-selected=true]{background:none;color:var(--accent)}
+</style></head><body>
+<div class="app" id="app">
+ <header>
+  <h1 id="title">BPV-bezoeken</h1>
+  <div class="prog" id="prog" hidden><span id="progT"></span><span class="bar"><i id="progB"></i></span></div>
+  <div class="tabs" role="tablist" id="topTabs"></div>
+ </header>
+ <div class="side" id="side">
+  <section class="view" id="v-route"></section>
+  <section class="view" id="v-notities"></section>
+  <section class="view" id="v-beheer"></section>
+ </div>
+ <div class="mapwrap"><div id="map" role="region" aria-label="Kaart"></div>
+  <div class="ctrls"><button class="btn" id="bFit" type="button">Hele rit</button></div>
+  <div id="pvBanner" hidden style="position:absolute;z-index:600;left:10px;top:10px;right:120px;max-width:420px;background:#a15c00;color:#fff;padding:8px 12px;border-radius:8px;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.3)">Voorbeeld, nog niet opgeslagen. Sleep markers om te corrigeren en klik daarna op <b>Opslaan en activeren</b>.</div></div>
+ <nav class="bottom" role="tablist" id="botTabs"></nav>
+</div>
+
+<dialog id="dlg"><div class="dlg">
+ <div class="dh"><span class="chip" id="dChip">0</span><div><h3 id="dT"></h3><div class="m" id="dS"></div></div><button class="x" type="button" id="dX" aria-label="Sluiten">×</button></div>
+ <div class="db" id="dList"></div>
+ <div class="df">
+  <textarea id="dTxt" placeholder="Typ je bericht, of gebruik de microfoon op je toetsenbord"></textarea>
+  <button class="btn mic" id="dMic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span>Inspreken</span></button>
+  <span class="st" id="dSt"></span>
+  <button class="btn pri" id="dSave" type="button">Opslaan</button>
+ </div>
+</div></dialog>
+<input type="file" id="iRestore" accept=".json,application/json" hidden>
+
+<script>const DOCX=(()=>{
+ const enc=new TextEncoder();
+ const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+ const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+ function zip(files){
+  const parts=[],cent=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(const [name,str] of files){
+   const nb=enc.encode(name),data=enc.encode(str),crc=crc32(data);
+   const h=new DataView(new ArrayBuffer(30));
+   h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+   h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+   h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+   parts.push(new Uint8Array(h.buffer),nb,data);
+   const c=new DataView(new ArrayBuffer(46));
+   c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+   c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+   c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+   cent.push(new Uint8Array(c.buffer),nb);
+   off+=30+nb.length+data.length;
+  }
+  const cs=cent.reduce((a,b)=>a+b.length,0);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cent,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));
+  let p=0;for(const a of all){out.set(a,p);p+=a.length}
+  return out;
+ }
+ const x=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const run=(t,o={})=>`<w:r>${o.b||o.c||o.i?`<w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}</w:rPr>`:''}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+ const para=(runs,style)=>`<w:p>${style?`<w:pPr><w:pStyle w:val="${style}"/></w:pPr>`:''}${runs}</w:p>`;
+ // multi-line text -> runs with breaks
+ const textRuns=(t,o)=>String(t).split(/\r?\n/).map((l,i)=>(i?'<w:r><w:br/></w:r>':'')+run(l,o)).join('');
+ /** blocks: [{type:'title'|'h1'|'h2'|'meta'|'p'|'note', text, date}] */
+ function build(blocks){
+  const body=blocks.map(b=>{
+   if(b.type==='title')return para(run(b.text),'Title');
+   if(b.type==='h1')return para(run(b.text),'Heading1');
+   if(b.type==='h2')return para(run(b.text),'Heading2');
+   if(b.type==='meta')return para(run(b.text,{c:'5D6874'}),'Meta');
+   if(b.type==='note')return para(run(b.date+'  ',{b:true,c:'C2410C'})+textRuns(b.text),'Note');
+   return para(textRuns(b.text));
+  }).join('');
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const st=(id,name,ppr,rpr,based='Normal')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="${based}"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>`+
+   `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`+
+   st('Title','Title','<w:spacing w:after="60"/>','<w:b/><w:color w:val="1D2733"/><w:sz w:val="36"/><w:szCs w:val="36"/>')+
+   st('Heading1','heading 1','<w:keepNext/><w:spacing w:before="320" w:after="80"/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="2" w:color="C2410C"/></w:pBdr><w:outlineLvl w:val="0"/>','<w:b/><w:color w:val="1D2733"/><w:sz w:val="28"/><w:szCs w:val="28"/>')+
+   st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="200" w:after="20"/><w:outlineLvl w:val="1"/>','<w:b/><w:color w:val="1D2733"/><w:sz w:val="23"/><w:szCs w:val="23"/>')+
+   st('Meta','Meta','<w:keepNext/><w:spacing w:after="60"/>','<w:sz w:val="18"/><w:szCs w:val="18"/>')+
+   st('Note','Notitie','<w:ind w:left="284"/><w:spacing w:after="100"/>','')+
+   `</w:styles>`;
+  return zip([
+   ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+   ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+   ['word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ['word/document.xml',doc],
+   ['word/styles.xml',styles],
+  ]);
+ }
+ return {build};
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=msg=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)};
+const fmt=ts=>new Date(ts).toLocaleString('nl-NL',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ICON={
+ route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>',
+ kaart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>',
+ notities:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+ beheer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+ nav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>',
+ tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
+};
+
+// ---------- opslag op dit apparaat ----------
+const KEY='bpv-app-v1';
+let S={lists:{},active:null,done:{},notes:[]},storageOk=true;
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){storageOk=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));S._saved=Date.now()}catch(e){storageOk=false;toast('Opslaan op dit apparaat lukt niet (privévenster?). Maak een back-up.')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const today=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const clean=s=>String(s).replace(/[\\/:*?"<>|]/g,'').trim();
+
+let tab='route',selRid=null;
+const L_=()=>S.lists[S.active];
+const rowsOf=l=>l?l.rows||[]:[];
+const addr=r=>[r.adres,[r.pc,r.plaats].filter(Boolean).join(' '),r.land].filter(Boolean).join(', ');
+const navUrl=r=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(addr(r))+'&travelmode=driving';
+const telHref=t=>{let s=String(t||'').replace(/[^\d+]/g,'');if(!s)return '';if(!s.startsWith('+')&&!s.startsWith('0'))s='0'+s;return 'tel:'+s};
+const telTxt=t=>{const h=telHref(t);return h?h.slice(4):''};
+const doneKey=(lid,rid)=>lid+'__'+rid;
+const isDone=r=>!!S.done[doneKey(S.active,r.id)];
+const nkey=r=>String(r.dln||r.id);
+const notesOf=r=>S.notes.filter(n=>String(n.dln)===nkey(r));
+const hasPos=r=>r.lat!=null&&r.lon!=null&&isFinite(r.lat)&&isFinite(r.lon);
+
+// ---------- tabs ----------
+const TABS=[['route','Route'],['kaart','Kaart'],['notities','Notities'],['beheer','Beheer']];
+function drawTabs(){
+ const h=w=>TABS.filter(([k])=>w==='top'?k!=='kaart':true).map(([k,t])=>`<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${tab===k||(w==='top'&&tab==='kaart'&&k==='route')}">${ICON[k]}<span>${t}</span></button>`).join('');
+ $('topTabs').innerHTML=h('top');$('botTabs').innerHTML=h('bot');
+}
+function go(t){
+ tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}
+ ['route','notities','beheer'].forEach(k=>$('v-'+k).classList.toggle('on',k===(t==='kaart'?'route':t)));
+ $('app').classList.toggle('showmap',t==='kaart');
+ drawTabs();
+ requestAnimationFrame(()=>{map.invalidateSize();drawMap();if(t==='kaart'&&!mapFitted)fit()});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)go(b.dataset.t)});
+
+// ---------- kaart (OpenStreetMap, werkt in elk land) ----------
+const map=L.map('map',{zoomSnap:.5});
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Kaart © Esri, HERE, Garmin, © OpenStreetMap-bijdragers'}).addTo(map);
+map.setView([50.92,5.9],10);
+const mkLayers=[];let MK=new Map();let mapFitted=false,fitKey=null;
+function groups(rows){const m=new Map();rows.forEach(r=>{const k=(+r.lat).toFixed(5)+','+(+r.lon).toFixed(5);if(!m.has(k))m.set(k,{ll:L.latLng(r.lat,r.lon),rows:[]});m.get(k).rows.push(r)});return [...m.values()]}
+const previewing=()=>tab==='beheer'&&IMP.rows.length>0;
+function drawMap(){
+ mkLayers.forEach(l=>l.remove());mkLayers.length=0;MK=new Map();
+ const pv=previewing(),l=L_();$('pvBanner').hidden=!pv;
+ const rows=(pv?IMP.rows:rowsOf(l)).filter(hasPos),start=pv?IMP.start:l&&l.start;
+ const add=x=>{mkLayers.push(x.addTo(map));return x};
+ if(start&&hasPos(start)){
+  const pts=[start,...rows.filter(r=>!r.apart).sort((a,b)=>a.rij-b.rij),start].map(p=>[p.lat,p.lon]);
+  if(pts.length>2)add(L.polyline(pts,{color:'#c2410c',weight:3,opacity:.7,dashArray:'6 6',interactive:false}));
+  add(L.marker([start.lat,start.lon],{interactive:false,zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="lbl" style="width:52px;background:#1d2733">Start</div>',iconSize:[52,24],iconAnchor:[26,12]})}));
+ }
+ groups(rows).forEach(g=>{
+  const lab=[...new Set(g.rows.map(r=>r.rij))].join('·'),w=16+8*lab.length;
+  const done=!pv&&g.rows.every(isDone),low=pv&&g.rows.some(r=>r.zeker==='postcode'||r.zeker==='plaats'),on=g.rows.some(r=>r.id===selRid);
+  const mk=add(L.marker(g.ll,{draggable:pv,zIndexOffset:on?2000:1000,title:g.rows[0].bedrijf,
+   icon:L.divIcon({className:'',html:`<div class="lbl${done?' done':''}${low?' low':''}${on?' on':''}" style="width:${w}px">${esc(lab)}</div>`,iconSize:[w,24],iconAnchor:[w/2,12]})}));
+  if(pv){mk.bindTooltip(esc(g.rows[0].bedrijf+' — '+addr(g.rows[0])));
+   mk.on('dragend',()=>{const p=mk.getLatLng();g.rows.forEach(r=>{r.lat=+p.lat.toFixed(6);r.lon=+p.lng.toFixed(6);r.zeker='handmatig'});drawBeheer()})}
+  else{mk.bindPopup(()=>popup(g),{autoPanPadding:[30,30],maxWidth:300});g.rows.forEach(r=>MK.set(r.id,mk));mk.on('click',()=>{selRid=g.rows[0].id;drawRoute(true);if(!mk.isPopupOpen())mk.openPopup()})}
+ });
+ const k=(pv?'p':'a')+S.active+rows.length;
+ if(fitKey!==k&&$('map').clientHeight>0){fitKey=k;fit()}
+}
+function fit(){
+ const rows=(previewing()?IMP.rows:rowsOf(L_())).filter(r=>hasPos(r)&&!r.apart);
+ const use=rows.length?rows:(previewing()?IMP.rows:rowsOf(L_())).filter(hasPos);
+ if(use.length&&$('map').clientHeight>0){map.fitBounds(L.latLngBounds(use.map(r=>[r.lat,r.lon])),{padding:[36,36],maxZoom:14});mapFitted=true}
+}
+$('bFit').onclick=()=>{const all=(previewing()?IMP.rows:rowsOf(L_())).filter(hasPos);if(all.length)map.fitBounds(L.latLngBounds(all.map(r=>[r.lat,r.lon])),{padding:[36,36],maxZoom:14})};
+function popup(g){
+ const r=g.rows[0];
+ return `<div class="pop"><h3>${esc(r.bedrijf)}</h3><div>${esc(addr(r))}</div>`+(r.tel?`<div class="m">Tel. ${esc(telTxt(r.tel))}</div>`:'')+
+  g.rows.map(x=>`<div class="m" style="margin-top:4px"><span class="chip${isDone(x)?' done':''}" style="font-size:12px;min-width:30px">${esc(x.rij)}</span> ${esc(x.naam)} · ${esc(x.klas)}</div>`).join('')+
+  `<div class="r"><a class="btn pri" href="${esc(navUrl(r))}" target="_blank" rel="noopener">${ICON.nav}Navigeer</a>`+(telHref(r.tel)?`<a class="btn" href="${esc(telHref(r.tel))}">${ICON.tel}Bel</a>`:'')+
+  `<button class="btn" type="button" data-note="${esc(r.id)}">Bericht</button></div></div>`;
+}
+$('map').addEventListener('click',e=>{const b=e.target.closest('[data-note]');if(b)openNotes(b.dataset.note)});
+
+// ---------- route ----------
+function drawProgress(){
+ const rows=rowsOf(L_());if(!rows.length){$('prog').hidden=true;return}
+ const n=rows.filter(isDone).length;$('prog').hidden=false;$('progT').textContent=`${n}/${rows.length} bezocht`;$('progB').style.width=(100*n/rows.length)+'%';
+}
+function drawRoute(scroll){
+ const l=L_(),el=$('v-route');$('title').textContent=l?l.naam:'BPV-bezoeken';drawProgress();
+ let h=storageOk?'':'<div class="warnbox">Deze browser bewaart niets (privévenster?). Open de app in een normaal venster.</div>';
+ if(!l){el.innerHTML=h+`<div class="empty"><p><b>Nog geen lijst op dit apparaat.</b></p><p>Ga naar <b>Beheer</b> om een Excel-lijst in te lezen, of open een lijstbestand dat je van een collega hebt gekregen.</p><button class="btn pri" type="button" data-go="beheer">Naar Beheer</button></div>`;return}
+ const rows=rowsOf(l).slice().sort((a,b)=>a.rij-b.rij||String(a.naam).localeCompare(b.naam));
+ const nx=rows.find(r=>!isDone(r)&&!r.apart)||rows.find(r=>!isDone(r));
+ if(nx){
+  const same=rows.filter(r=>r.lat===nx.lat&&r.lon===nx.lon&&!isDone(r)&&hasPos(r)).concat(hasPos(nx)?[]:[nx]);
+  h+=`<div class="next"><div class="lab">VOLGEND BEZOEK · NR ${esc(nx.rij)}${nx.apart?' · APARTE RIT':''}</div><h3>${esc(nx.bedrijf)}</h3><div>${esc(addr(nx))}</div>`+
+  same.map(r=>`<div class="stud">${esc(r.naam)} <span class="m">· ${esc(r.klas)}</span></div>`).join('')+(nx.tel?`<div class="m">Tel. ${esc(telTxt(nx.tel))}</div>`:'')+
+  `<div class="acts"><a class="btn pri" href="${esc(navUrl(nx))}" target="_blank" rel="noopener">${ICON.nav}Navigeer</a>`+
+  (telHref(nx.tel)?`<a class="btn" href="${esc(telHref(nx.tel))}">${ICON.tel}Bel</a>`:`<span class="btn" style="opacity:.5">Geen tel.</span>`)+
+  `<button class="btn" type="button" data-note="${esc(nx.id)}">${ICON.notities}Bericht${notesOf(nx).length?`<span class="nbadge">${notesOf(nx).length}</span>`:''}</button>`+
+  `<button class="btn ok" type="button" data-done="${same.map(r=>esc(r.id)).join(',')}">${ICON.ok}Bezocht</button></div></div>`;
+ }else if(rows.length)h+=`<div class="next"><div class="lab">KLAAR</div><h3>Alle ${rows.length} bezoeken afgevinkt</h3><div class="m">Maak het verslag bij Notities.</div></div>`;
+ const sec=(t,list)=>list.length?`<div class="grp">${t}</div>`+list.map(card).join(''):'';
+ el.innerHTML=h+sec('Rit',rows.filter(r=>!r.apart))+sec('Aparte rit',rows.filter(r=>r.apart));
+ if(scroll&&selRid){const c=[...el.querySelectorAll('.card')].find(c=>c.dataset.rid===selRid);c&&c.scrollIntoView({block:'center',behavior:'smooth'})}
+}
+function card(r){
+ const d=isDone(r),n=notesOf(r).length;
+ return `<div class="card${d?' isdone':''}${r.id===selRid?' sel':''}" data-rid="${esc(r.id)}"><span class="chip${d?' done':''}">${esc(r.rij)}</span>
+ <div><div class="b">${esc(r.bedrijf)}</div><div class="m">${esc(r.naam)} · ${esc(r.plaats)}${r.land?' ('+esc(r.land)+')':''}${n?`<span class="nbadge">${n}</span>`:''}</div></div>
+ <button class="chk${d?' on':''}" type="button" data-done="${esc(r.id)}" aria-label="${d?'Bezocht, tik om terug te zetten':'Markeer als bezocht'}" aria-pressed="${d}">${ICON.ok}</button></div>`;
+}
+$('v-route').addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const nb=e.target.closest('[data-note]');if(nb){openNotes(nb.dataset.note);return}
+ const d=e.target.closest('[data-done]');if(d){toggleDone(d.dataset.done.split(','));return}
+ const c=e.target.closest('.card');if(c){selRid=c.dataset.rid;const r=rowsOf(L_()).find(x=>x.id===selRid);drawRoute();
+  if(r&&hasPos(r))showOnMap(r);else openNotes(selRid)}
+});
+function showOnMap(r){
+ const phone=matchMedia('(max-width:820px)').matches;
+ if(phone&&tab!=='kaart')go('kaart');
+ setTimeout(()=>{map.invalidateSize();drawMap();const mk=MK.get(r.id);
+  map.flyTo([r.lat,r.lon],Math.max(map.getZoom(),14),{duration:.5});
+  const open=()=>{const m=MK.get(r.id)||mk;if(m&&!m.isPopupOpen())m.openPopup()};map.once('moveend',open);setTimeout(open,900)},phone?80:0);
+}
+function toggleDone(ids){
+ const rows=rowsOf(L_()).filter(r=>ids.includes(r.id));const on=!rows.every(isDone);
+ rows.forEach(r=>{const k=doneKey(S.active,r.id);if(on)S.done[k]=Date.now();else delete S.done[k]});save();drawAll();
+}
+
+// ---------- notities ----------
+let curRid=null;const dTxt=$('dTxt');
+const draftKey=r=>'bpv-concept-'+r;
+const getDraft=r=>{try{return localStorage.getItem(draftKey(r))||''}catch(e){return ''}};
+const setDraft=(r,v)=>{try{v?localStorage.setItem(draftKey(r),v):localStorage.removeItem(draftKey(r))}catch(e){}};
+function openNotes(rid){
+ const r=rowsOf(L_()).find(x=>x.id===rid);if(!r)return;curRid=rid;map.closePopup();
+ $('dChip').textContent=r.rij;$('dT').textContent=r.naam;$('dS').textContent=`${r.klas} · ${r.bedrijf}, ${r.plaats}${r.dln?' · dln.nr. '+r.dln:''}`;
+ dTxt.value=getDraft(rid);$('dSt').textContent=dTxt.value?'Concept hersteld':'';renderDlg();$('dlg').showModal();
+}
+function renderDlg(){
+ if(curRid==null)return;const r=rowsOf(L_()).find(x=>x.id===curRid);if(!r)return;
+ const arr=notesOf(r).slice().sort((a,b)=>a.ts-b.ts);
+ $('dList').innerHTML=arr.length?arr.map(n=>`<div class="note"><div class="d"><span>${esc(fmt(n.ts))}</span><button type="button" class="m" data-del="${esc(n.id)}" style="margin-left:auto;border:0;background:none;text-decoration:underline;cursor:pointer;min-height:32px">Verwijderen</button></div>${esc(n.text)}</div>`).join(''):'<div class="empty" style="padding:14px">Nog geen berichten.</div>';
+}
+$('dList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker? Tik nogmaals';b.style.color='#b42318';return}
+ S.notes=S.notes.filter(n=>n.id!==b.dataset.del);save();drawAll()});
+dTxt.addEventListener('input',()=>{setDraft(curRid,dTxt.value);$('dSt').textContent=''});
+$('dX').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('close',()=>{stopMic();curRid=null});
+$('dSave').onclick=()=>{
+ const text=dTxt.value.trim();if(!text){$('dSt').textContent='Typ of spreek eerst iets in.';return}
+ const r=rowsOf(L_()).find(x=>x.id===curRid);stopMic();
+ S.notes.push({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dln:nkey(r),lijst:S.active,naam:r.naam,text,ts:Date.now()});save();
+ setDraft(r.id,'');dTxt.value='';$('dSt').textContent='Opgeslagen';drawAll();
+};
+// inspreken via de browser (Chrome op Android, Safari op iPhone); anders toetsenbord-microfoon
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false,base='';
+if(SR)$('dMic').hidden=false;
+function stopMic(){if(rec&&micOn)try{rec.stop()}catch(e){}}
+$('dMic').onclick=()=>{
+ if(micOn){stopMic();return}
+ try{rec=new SR();rec.lang='nl-NL';rec.continuous=true;rec.interimResults=true;base=dTxt.value;
+  rec.onresult=ev=>{let fin='',tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:tmp+=t}
+   if(fin){base=(base?base.trimEnd()+' ':'')+fin.trim();setDraft(curRid,base)}dTxt.value=(base+(tmp?' '+tmp:'')).trim()};
+  rec.onstart=()=>{micOn=true;$('dMic').classList.add('live');$('dMic').querySelector('span').textContent='Stop'};
+  rec.onend=()=>{micOn=false;$('dMic').classList.remove('live');$('dMic').querySelector('span').textContent='Inspreken';dTxt.value=base};
+  rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){$('dMic').hidden=true;toast('Inspreken mag niet in deze browser; gebruik de microfoon op je toetsenbord.')}};
+  rec.start();
+ }catch(e){$('dMic').hidden=true;toast('Inspreken werkt hier niet; gebruik de microfoon op je toetsenbord.')}
+};
+function drawNotes(){
+ const l=L_(),el=$('v-notities');if(!l){el.innerHTML='<div class="empty">Geen lijst actief.</div>';return}
+ const rows=rowsOf(l).filter(r=>notesOf(r).length).sort((a,b)=>a.rij-b.rij);
+ el.innerHTML=`<div class="pad"><h2>Notities · ${esc(l.naam)}</h2><div class="m">${rows.length} deelnemer(s) met berichten</div><div style="margin-top:10px"><button class="btn dark" type="button" id="bWord">Word-verslag downloaden</button></div></div>`+
+ (rows.length?rows.map(r=>`<div class="grp" style="text-transform:none;font-size:15px;color:var(--ink)"><span class="chip">${esc(r.rij)}</span> ${esc(r.naam)} <span class="m">· ${esc(r.bedrijf)}</span> <button class="btn sm" type="button" data-note="${esc(r.id)}">+ Bericht</button></div>`+
+  notesOf(r).slice().sort((a,b)=>a.ts-b.ts).map(n=>`<div class="note"><div class="d"><b>${esc(fmt(n.ts))}</b></div>${esc(n.text)}</div>`).join('')).join(''):'<div class="empty">Nog geen berichten. Tik bij een bezoek op <b>Bericht</b>.</div>');
+}
+$('v-notities').addEventListener('click',e=>{const nb=e.target.closest('[data-note]');if(nb)openNotes(nb.dataset.note);if(e.target.closest('#bWord'))makeWord()});
+function makeWord(){
+ const l=L_(),rows=rowsOf(l).filter(r=>notesOf(r).length).sort((a,b)=>a.rij-b.rij);
+ if(!rows.length){toast('Er zijn nog geen berichten.');return}
+ const B=[{type:'title',text:'BPV-notities · '+l.naam},{type:'meta',text:`Gemaakt op ${fmt(Date.now())} · ${rows.length} deelnemer(s) met berichten`}];
+ rows.forEach(r=>{B.push({type:'h2',text:`${r.rij} · ${r.naam}${r.klas?' ('+r.klas+')':''}`});
+  B.push({type:'meta',text:`${r.dln?'dln.nr. '+r.dln+' · ':''}${r.bedrijf}, ${addr(r)}${r.tel?' · tel. '+telTxt(r.tel):''}${isDone(r)?' · bezocht':''}`});
+  notesOf(r).slice().sort((a,b)=>a.ts-b.ts).forEach(n=>B.push({type:'note',date:fmt(n.ts),text:n.text}))});
+ download(`BPV-notities ${clean(l.naam)} ${today()}.docx`,new Blob([DOCX.build(B)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+}
+
+// ---------- beheer: nieuwe lijst ----------
+const FIELDS=[['naam','Deelnemer',/naam|student|deelnemer|leerling/],['klas','Klas',/klas|groep|cohort/],['bedrijf','Bedrijf',/bedrijf|leerbedrijf|organisatie|stage|werkgever|firma/],
+ ['adres','Adres (straat + nr)',/adres|straat/],['pc','Postcode',/postcode|^pc$|zip/],['plaats','Plaats',/plaats|woonplaats|vestiging|stad|gemeente/],['land','Land',/^land|country/],
+ ['tel','Telefoon',/tel|mobiel|phone/],['mail','E-mail',/mail/],['dln','Deelnemernr.',/dln|studentnr|deelnemernr|leerlingnr|^nr$|^id$|nummer/],['begin','Begindatum BPV',/begin|startdatum|^van$/],['eind','Einddatum BPV',/eind|^tot$/]];
+const IMP={table:null,head:-1,map:{},rows:[],start:{label:'',lat:null,lon:null},thr:40,naam:'',busy:false,msg:''};
+function parseTable(aoa){
+ aoa=Array.from(aoa||[],r=>Array.from(r||[],c=>String(c??'').trim())).filter(r=>r.some(Boolean));
+ let head=0,best=-1;aoa.slice(0,10).forEach((r,i)=>{const s=r.filter(c=>FIELDS.some(f=>f[2].test(c.toLowerCase()))).length;if(s>best){best=s;head=i}});
+ IMP.table=aoa;IMP.head=head;IMP.map={};const H=aoa[head]||[];
+ FIELDS.forEach(([k,,re])=>{const i=H.findIndex((c,j)=>re.test(c.toLowerCase())&&!Object.values(IMP.map).includes(j));if(i>=0)IMP.map[k]=i});
+ IMP.rows=[];IMP.msg='';IMP.colsOpen=null;drawBeheer();
+}
+async function readFile(f){
+ try{
+  if(/\.json$/i.test(f.name)){importJson(await f.text());return}
+  if(/\.(csv|txt|tsv)$/i.test(f.name)){parsePaste(await f.text());return}
+  if(!window.XLSX){toast('Excel-lezer niet geladen; controleer je internet.');return}
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  // kies het tabblad met de meeste herkende kolomkoppen
+  let best=null,bs=-1;
+  wb.SheetNames.forEach(n=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});
+   const sc=Math.max(0,...a.slice(0,10).map(r=>r.filter(c=>FIELDS.some(fl=>fl[2].test(String(c).toLowerCase()))).length));if(sc>bs){bs=sc;best=a}});
+  if(!best||!best.length){toast('Dit Excel-bestand lijkt leeg.');return}
+  parseTable(best);
+ }catch(e){
+  const m=String(e&&e.message||e);
+  if(/encrypt|password|protect|CFB|ECMA-376/i.test(m))toast('Dit bestand is beveiligd (wachtwoord of gevoeligheidslabel). Open het in Excel, kopieer de tabel en plak hem bij "Of plak cellen uit Excel".');
+  else toast('Dit bestand kon ik niet lezen ('+m.slice(0,80)+'). Probeer kopiëren en plakken uit Excel.');
+  console.error(e);
+ }
+}
+function parsePaste(t){const sep=t.includes('\t')?'\t':(t.split(';').length>t.split(',').length?';':',');parseTable(t.split(/\r?\n/).map(l=>l.split(sep)))}
+function buildRows(){
+ // werkt ook met rapport-exports (bijv. Eduarte/BPV Deelnames): blokken per klas, herhaalde kopregels,
+ // vervolgregels zonder naam en meerdere BPV-periodes per deelnemer
+ const M=IMP.map,T=IMP.table,H=T[IMP.head]||[],cand=[];
+ const pd=v=>{const m=String(v||'').match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1]).getTime()};
+ let klas='',last=null;
+ T.slice(0,IMP.head).forEach(r=>{const f=r.filter(Boolean);const m=f.length===1&&f[0].match(/^([A-Z0-9][\w.\-]*)\s*>/);if(m)klas=m[1]});
+ T.slice(IMP.head+1).forEach((r,i)=>{
+  const g=k=>M[k]!=null?String(r[M[k]]||'').trim():'';
+  const filled=r.filter(Boolean);
+  if(filled.length===1){const m=filled[0].match(/^([A-Z0-9][\w.\-]*)\s*>/);if(m)klas=m[1];return}
+  if(H.length&&r.every((c,j)=>!H[j]||c===H[j]))return; // herhaalde kopregel
+  let x={naam:g('naam'),klas:g('klas')||klas,bedrijf:g('bedrijf'),adres:g('adres'),pc:g('pc').toUpperCase(),plaats:g('plaats'),land:g('land'),tel:g('tel'),mail:g('mail'),dln:g('dln'),begin:pd(g('begin')),eind:pd(g('eind')),regel:IMP.head+i+2,lat:null,lon:null};
+  if(x.naam||x.dln)last={naam:x.naam,dln:x.dln,klas:x.klas};
+  else if(last&&(x.adres||x.bedrijf)){x.naam=last.naam;x.dln=last.dln;x.klas=last.klas}
+  if(!x.adres&&!x.plaats&&!x.pc)return;
+  cand.push(x);
+ });
+ // per deelnemer de huidige BPV-plek kiezen (vandaag tussen begin- en einddatum), anders de laatst begonnen
+ const now=Date.now(),by=new Map(),out=[];
+ cand.forEach(x=>{const k=x.dln||x.naam||('r'+x.regel);(by.get(k)||by.set(k,[]).get(k)).push(x)});
+ by.forEach((list,k)=>{
+  const cur=list.filter(x=>(x.begin==null||x.begin<=now)&&(x.eind==null||x.eind>=now));
+  const pool=cur.length?cur:list;
+  const x=pool.slice().sort((a,b)=>(b.begin||0)-(a.begin||0))[0];
+  x.id=x.dln?String(x.dln):'r'+x.regel+'-'+Math.random().toString(36).slice(2,6);
+  delete x.begin;delete x.eind;out.push(x);
+ });
+ return out;
+}
+const isNL=r=>{const l=(r.land||'').toLowerCase();if(l&&!/^(nl|ned|nederland|netherlands|holland|the netherlands)$/.test(l))return false;return !r.pc||/^\d{4}\s?[A-Z]{2}$/.test(r.pc)};
+async function pdok(q,typeAdres){
+ const u='https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1&fl=centroide_ll,type&q='+encodeURIComponent(q)+(typeAdres?'&fq=type:adres':'');
+ const j=await (await fetch(u)).json();const d=j.response&&j.response.docs&&j.response.docs[0];if(!d||!d.centroide_ll)return null;
+ const m=d.centroide_ll.match(/POINT\(([-\d.]+) ([-\d.]+)\)/);return m?{lat:+m[2],lon:+m[1],zeker:d.type==='adres'?'adres':d.type==='postcode'?'postcode':'plaats'}:null;
+}
+let lastNom=0;
+async function nominatim(q){ // buitenland: Photon (OpenStreetMap-data), werkt ook als de app als bestand is geopend
+ const wait=600-(Date.now()-lastNom);if(wait>0)await sleep(wait);lastNom=Date.now();
+ const j=await (await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(q))).json();
+ const f=j&&j.features&&j.features[0];if(!f)return null;
+ const p=f.properties||{},c=f.geometry.coordinates;
+ const z=p.housenumber||p.type==='house'?'adres':p.type==='street'?'postcode':'plaats';
+ return {lat:+c[1],lon:+c[0],zeker:z};
+}
+async function locate(r){
+ try{
+  if(isNL(r)){return await pdok(`${r.adres} ${r.pc} ${r.plaats}`,true)||await pdok(`${r.pc} ${r.plaats}`,false)||await nominatim(addr(r))}
+  return await nominatim(addr(r))||await nominatim([r.pc,r.plaats,r.land].filter(Boolean).join(' '));
+ }catch(e){return null}
+}
+async function locateText(t){try{return await pdok(t,false)||await nominatim(t)}catch(e){return null}}
+const hav=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function order(){
+ const St=IMP.start,rows=IMP.rows.filter(hasPos);
+ const G=groups(rows).map(g=>({p:{lat:g.ll.lat,lon:g.ll.lng},rows:g.rows}));
+ const near=G.filter(g=>hav(St,g.p)<=IMP.thr),far=G.filter(g=>hav(St,g.p)>IMP.thr).sort((a,b)=>hav(St,a.p)-hav(St,b.p));
+ let tour=[],left=near.slice(),cur=St;
+ while(left.length){let bi=0;left.forEach((g,i)=>{if(hav(cur,g.p)<hav(cur,left[bi].p))bi=i});cur=left[bi].p;tour.push(left.splice(bi,1)[0])}
+ const P=[St,...tour.map(g=>g.p),St],idx=[...Array(P.length).keys()];
+ for(let imp=true,n=0;imp&&n<60;n++){imp=false;
+  for(let i=1;i<idx.length-2;i++)for(let k=i+1;k<idx.length-1;k++){const a=P[idx[i-1]],b=P[idx[i]],c=P[idx[k]],d=P[idx[k+1]];
+   if(hav(a,c)+hav(b,d)<hav(a,b)+hav(c,d)-1e-6){idx.splice(i,k-i+1,...idx.slice(i,k+1).reverse());imp=true}}}
+ tour=idx.slice(1,-1).map(j=>tour[j-1]);
+ let n=1;tour.forEach(g=>{g.rows.forEach(r=>{r.rij=n;r.apart=false});n++});far.forEach(g=>{g.rows.forEach(r=>{r.rij=n;r.apart=true});n++});
+ IMP.rows.filter(r=>!hasPos(r)).forEach(r=>{r.rij=n++;r.apart=true});IMP.rows.sort((a,b)=>a.rij-b.rij);
+}
+function renumber(){let n=0,last=null;IMP.rows.forEach(r=>{const k=r.lat+','+r.lon;if(k!==last||!hasPos(r)){n++;last=k}r.rij=n})}
+async function runGeo(){
+ const st=($('iStart').value||'').trim();if(!st){toast('Vul eerst een startadres in.');return}
+ IMP.rows=buildRows();if(!IMP.rows.length){toast('Geen rijen met een adres gevonden. Controleer de kolommen.');return}
+ IMP.busy=true;IMP.msg='Startadres zoeken…';drawBeheer();
+ if(st!==IMP.start.label||!hasPos(IMP.start)){const p=await locateText(st);if(!p){IMP.busy=false;IMP.msg='Startadres niet gevonden. Probeer straat, huisnummer en plaats.';drawBeheer();return}IMP.start={label:st,lat:p.lat,lon:p.lon}}
+ const cache=new Map();let i=0;
+ for(const r of IMP.rows){i++;IMP.msg=`Adressen zoeken… ${i}/${IMP.rows.length}`;updMsg();
+  const k=addr(r).toLowerCase().replace(/\s/g,'');let p=cache.get(k);if(p===undefined){p=await locate(r);cache.set(k,p)}
+  if(p){r.lat=p.lat;r.lon=p.lon;r.zeker=p.zeker}else r.zeker='geen'}
+ order();const miss=IMP.rows.filter(r=>!hasPos(r)).length;
+ IMP.msg=(miss?`${miss} adres(sen) niet gevonden; die staan onderaan als aparte rit. `:'Klaar. ')+'Oranje = alleen op postcode of plaats gevonden; sleep die marker op de kaart naar de goede plek.';
+ IMP.busy=false;fitKey=null;drawBeheer();drawMap();
+}
+function updMsg(){const m=$('geoMsg');if(m)m.textContent=IMP.msg}
+function saveList(){
+ const naam=($('iNaam').value||'').trim()||'BPV-lijst '+new Date().toLocaleDateString('nl-NL');
+ const id='l'+Date.now().toString(36);
+ S.lists[id]={naam,start:IMP.start,thr:IMP.thr,ts:Date.now(),rows:IMP.rows.map(({id,rij,naam,klas,bedrijf,adres,pc,plaats,land,tel,mail,dln,lat,lon,apart,regel})=>({id,rij,naam,klas,bedrijf,adres,pc,plaats,land,tel,mail,dln,lat:hasPos({lat,lon})?lat:null,lon:hasPos({lat,lon})?lon:null,apart:!!apart,regel}))};
+ S.active=id;save();IMP.table=null;IMP.rows=[];IMP.msg='';IMP.naam='';fitKey=null;toast('Lijst opgeslagen en actief');go('route');drawAll();
+}
+// delen en back-up
+function exportList(id){const l=S.lists[id];download(`BPV-lijst ${clean(l.naam)}.json`,new Blob([JSON.stringify({type:'bpv-lijst',versie:1,lijst:l})],{type:'application/json'}))}
+function exportBackup(){download(`BPV-backup ${today()}.json`,new Blob([JSON.stringify({type:'bpv-backup',versie:1,data:S})],{type:'application/json'}));S.lastBackup=Date.now();save();drawBeheer()}
+function importJson(txt){
+ let j;try{j=JSON.parse(txt)}catch(e){toast('Dit is geen geldig lijst- of back-upbestand.');return}
+ if(j.type==='bpv-lijst'&&j.lijst&&Array.isArray(j.lijst.rows)){const id='l'+Date.now().toString(36);S.lists[id]=Object.assign({},j.lijst,{ts:Date.now()});S.active=id;save();toast('Lijst "'+j.lijst.naam+'" toegevoegd');fitKey=null;go('route');drawAll();return}
+ if(j.type==='bpv-backup'&&j.data&&j.data.lists){const d=j.data;Object.assign(S.lists,d.lists||{});Object.assign(S.done,d.done||{});
+  const ids=new Set(S.notes.map(n=>n.id));(d.notes||[]).forEach(n=>{if(!ids.has(n.id))S.notes.push(n)});if(d.active&&S.lists[d.active])S.active=d.active;save();toast('Back-up teruggezet');fitKey=null;drawAll();return}
+ toast('Dit is geen geldig lijst- of back-upbestand.');
+}
+$('iRestore').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
+function drawBeheer(){
+ const el=$('v-beheer');
+ const lists=Object.entries(S.lists).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+ const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+ let h=`<div class="pad"><h2>Mijn lijsten</h2><div class="m">Alles wordt alleen op dit apparaat bewaard.</div>`+(lists.length?lists.map(([id,l])=>`<div class="li"><div class="b">${esc(l.naam)}<div class="m">${rowsOf(l).length} bezoeken${id===S.active?' · <b style="color:var(--ok)">actief</b>':''}</div></div>`+
+  (id===S.active?'':`<button class="btn sm" type="button" data-act="${esc(id)}">Activeren</button>`)+`<button class="btn sm" type="button" data-exp="${esc(id)}">Delen</button><button class="btn sm" type="button" data-rm="${esc(id)}">Verwijder</button></div>`).join(''):'<div class="m" style="margin-top:8px">Nog geen lijsten.</div>')+
+  `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" id="bOpen">Lijst- of back-upbestand openen</button><button class="btn" type="button" id="bBackup"${lists.length?'':' disabled'}>Back-up maken</button></div>`+
+  (lists.length?`<div class="m" style="margin-top:6px">${days==null?'Nog nooit een back-up gemaakt.':days===0?'Back-up vandaag gemaakt.':'Laatste back-up: '+days+' dag(en) geleden.'} Een back-up bevat lijsten, afvinkingen en notities.</div>`:'')+`</div>`;
+ h+=`<div class="pad"><h2>Nieuwe lijst invoeren</h2><div class="m" style="margin-bottom:10px">Het makkelijkst op een laptop. Daarna met <b>Delen</b> als bestand naar je telefoon of naar collega's sturen.</div><ol class="steps">`;
+ h+=`<li><h3>Excel-bestand of plakken</h3><div style="margin-top:10px"><label class="drop" id="drop">Sleep een Excel- of CSV-bestand hierheen of <u>kies een bestand</u><input type="file" id="iFile" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden></label>
+  <details><summary class="m" style="cursor:pointer;min-height:32px">Of plak cellen uit Excel</summary><textarea id="iPaste" placeholder="Selecteer in Excel de tabel inclusief kopregel, kopieer en plak hier"></textarea><button class="btn" type="button" id="bPaste" style="margin-top:6px">Gebruik geplakte tabel</button></details></div></li>`;
+ if(IMP.table){
+  const H=IMP.table[IMP.head]||[],n=IMP.table.length-IMP.head-1;
+  const need=['naam','bedrijf','adres','plaats'],miss=need.filter(k=>IMP.map[k]==null),found=FIELDS.filter(([k])=>IMP.map[k]!=null).length;
+  const open=IMP.colsOpen??miss.length>0;
+  h+=`<li><h3>Kolommen</h3><details id="colsBox"${open?' open':''} style="margin-top:8px"><summary style="cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px">`+
+   (miss.length?`<span class="tag postcode">controleren</span> <span class="m">${miss.length} belangrijke kolom(men) niet gevonden</span>`:`<span class="tag adres">in orde</span> <span class="m">${found} kolommen herkend in ${n} rijen · tik om te bekijken</span>`)+
+   `</summary><div class="m" style="margin-top:4px">Kopregel is rij ${IMP.head+1}. Pas alleen aan als een veld verkeerd staat. Klas mag leeg blijven als die in de bloktitel staat; Land is alleen nodig voor het buitenland.</div><div class="map-grid">`+
+   FIELDS.map(([k,t])=>`<label for="c-${k}">${t}</label><select id="c-${k}" data-col="${k}"><option value="">—</option>${H.map((c,i)=>`<option value="${i}"${IMP.map[k]===i?' selected':''}>${esc(c||'kolom '+(i+1))}</option>`).join('')}</select>`).join('')+`</div></details></li>`;
+  h+=`<li><h3>Start en adressen zoeken</h3><div style="margin-top:10px" class="row2"><div class="field"><label for="iStart">Startadres</label><input type="text" id="iStart" value="${esc(IMP.start.label)}" placeholder="bijv. je huisadres of school"></div>
+   <div class="field"><label for="iThr">Aparte rit vanaf (km)</label><input type="number" id="iThr" min="5" max="500" value="${IMP.thr}"></div></div>
+   <button class="btn pri" type="button" id="bGeo"${IMP.busy?' disabled':''}>${IMP.busy?'<span class="wait"></span>':''}Adressen zoeken en route berekenen</button>
+   <div class="m" style="margin-top:8px" id="geoMsg" role="status">${esc(IMP.msg)}</div></li>`;
+ }
+ if(IMP.rows.length&&!IMP.busy){
+  h+=`<li><h3>Volgorde controleren</h3><div class="m" style="margin:4px 0 8px">Verschuif met de pijltjes of sleep markers op de kaart. <button class="btn sm" type="button" id="bReord">Opnieuw berekenen</button></div>`+
+   IMP.rows.map((r,i)=>`<div class="prev"><span class="chip">${esc(r.rij)}</span><div><div class="b">${esc(r.bedrijf||'—')}</div><div class="m">${esc(r.naam)} · ${esc(r.plaats)}${r.land?' ('+esc(r.land)+')':''}${r.apart?' · aparte rit':''} <span class="tag ${esc(r.zeker||'geen')}">${({adres:'op adres',handmatig:'handmatig',postcode:'op postcode',plaats:'op plaats',geen:'niet gevonden'})[r.zeker||'geen']}</span></div></div>
+    <div class="mv"><button type="button" data-up="${i}" aria-label="Omhoog">↑</button><button type="button" data-dn="${i}" aria-label="Omlaag">↓</button></div></div>`).join('')+`</li>`;
+  h+=`<li><h3>Opslaan</h3><div class="field" style="margin-top:10px"><label for="iNaam">Naam van de lijst</label><input type="text" id="iNaam" value="${esc(IMP.naam)}" placeholder="bijv. BPV Autotechniek voorjaar 2027"></div><button class="btn ok" type="button" id="bSave">Opslaan en activeren</button></li>`;
+ }
+ h+=`</ol></div><div class="pad m">Kaart: © Esri en OpenStreetMap-bijdragers. Adressen: PDOK (NL) en Photon/OpenStreetMap (buitenland).</div>`;
+ el.innerHTML=h;
+}
+$('v-beheer').addEventListener('click',e=>{
+ const t=e.target;
+ if(t.closest('#bOpen')){$('iRestore').click();return}
+ if(t.closest('#bBackup')){exportBackup();return}
+ if(t.closest('#bPaste')){parsePaste($('iPaste').value);return}
+ if(t.closest('#bGeo')){IMP.thr=+$('iThr').value||40;runGeo();return}
+ if(t.closest('#bReord')){order();drawBeheer();drawMap();return}
+ if(t.closest('#bSave')){saveList();return}
+ const up=t.closest('[data-up]'),dn=t.closest('[data-dn]');
+ if(up||dn){const i=+(up?up.dataset.up:dn.dataset.dn),j=up?i-1:i+1;if(j<0||j>=IMP.rows.length)return;[IMP.rows[i],IMP.rows[j]]=[IMP.rows[j],IMP.rows[i]];renumber();drawBeheer();drawMap();return}
+ const a=t.closest('[data-act]');if(a){S.active=a.dataset.act;save();fitKey=null;drawAll();toast('Lijst actief');return}
+ const x=t.closest('[data-exp]');if(x){exportList(x.dataset.exp);return}
+ const rm=t.closest('[data-rm]');if(rm){if(rm.dataset.sure!=='1'){rm.dataset.sure='1';rm.textContent='Zeker?';rm.style.color='#b42318';setTimeout(()=>{if(rm.isConnected){rm.dataset.sure='';rm.textContent='Verwijder';rm.style.color=''}},4000);return}
+  delete S.lists[rm.dataset.rm];if(S.active===rm.dataset.rm)S.active=Object.keys(S.lists)[0]||null;save();drawAll();toast('Lijst verwijderd (notities blijven bewaard)')}
+});
+$('v-beheer').addEventListener('change',e=>{
+ const s=e.target.closest('[data-col]');if(s){if(s.value==='')delete IMP.map[s.dataset.col];else IMP.map[s.dataset.col]=+s.value;IMP.rows=[];return}
+ if(e.target.id==='iFile'&&e.target.files[0])readFile(e.target.files[0]);
+ if(e.target.id==='iNaam')IMP.naam=e.target.value;
+});
+$('v-beheer').addEventListener('toggle',e=>{if(e.target.id==='colsBox')IMP.colsOpen=e.target.open},true);
+$('v-beheer').addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+$('v-beheer').addEventListener('dragleave',e=>{const d=e.target.closest('#drop');d&&d.classList.remove('over')});
+$('v-beheer').addEventListener('drop',e=>{const d=e.target.closest('#drop');if(!d)return;e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];f&&readFile(f)});
+
+function drawAll(){drawRoute();drawNotes();if(!IMP.busy)drawBeheer();drawMap();renderDlg()}
+go(TABS.some(([k])=>k===location.hash.slice(1))?location.hash.slice(1):'route');
+drawAll();
+addEventListener('storage',e=>{if(e.key===KEY){try{S=Object.assign(S,JSON.parse(e.newValue))}catch(err){}drawAll()}});
+new ResizeObserver(()=>{map.invalidateSize();if(!mapFitted)fit()}).observe($('map'));
+}
+</script>
+</body></html>
