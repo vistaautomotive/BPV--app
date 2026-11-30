@@ -577,7 +577,7 @@ function drawBeheer(){
   h+=`<li><h3>Volgorde controleren</h3><div class="m" style="margin:4px 0 8px">Verschuif met de pijltjes of sleep markers op de kaart. <button class="btn sm" type="button" id="bReord">Opnieuw berekenen</button></div>`+
    IMP.rows.map((r,i)=>`<div class="prev"><span class="chip">${esc(r.rij)}</span><div><div class="b">${esc(r.bedrijf||'—')}</div><div class="m">${esc(r.naam)} · ${esc(r.plaats)}${r.land?' ('+esc(r.land)+')':''}${r.apart?' · aparte rit':''} <span class="tag ${esc(r.zeker||'geen')}">${({adres:'op adres',handmatig:'handmatig',postcode:'op postcode',plaats:'op plaats',geen:'niet gevonden'})[r.zeker||'geen']}</span></div></div>
     <div class="mv"><button type="button" data-up="${i}" aria-label="Omhoog">↑</button><button type="button" data-dn="${i}" aria-label="Omlaag">↓</button></div></div>`).join('')+`</li>`;
-  h+=`<li><h3>Opslaan</h3><div class="field" style="margin-top:10px"><label for="iNaam">Naam van de lijst</label><input type="text" id="iNaam" value="${esc(IMP.naam)}" placeholder="bijv. BPV Autotechniek voorjaar 2027"></div><button class="btn ok" type="button" id="bSave">Opslaan en activeren</button></li>`;
+  h+=`<li><h3>Opslaan</h3><div class="field" style="margin-top:10px"><label for="iNaam">Naam van de lijst</label><input type="text" id="iNaam" value="${esc(IMP.naam)}" placeholder="bijv. BPV voorjaar 2027"></div><button class="btn ok" type="button" id="bSave">Opslaan en activeren</button></li>`;
  }
  h+=`</ol></div><div class="pad m">Kaart: © Esri en OpenStreetMap-bijdragers. Adressen: PDOK (NL) en Photon/OpenStreetMap (buitenland).</div>`;
  el.innerHTML=h;
