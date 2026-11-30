@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c2410c">
+<title>Handleiding BPV-app</title>
+<style>
+/* VOICE: praktisch, kort, werkplaatstaal
+   IDEA: een werkinstructiekaart zoals in de werkplaats: genummerde stappen met de knop die je ziet
+   PICTURE: per stap de echte knop of het echte scherm-element uit de app
+   COLOUR and TYPE: oranje accent van de app op wit; systeemletter, condensed koppen
+   LAYOUT: één kolom, leesbaar op telefoon; inhoudsrij bovenaan */
+:root{color-scheme:light;--bg:#f3f4f1;--panel:#fff;--ink:#1d2733;--muted:#5d6874;--line:#dde1dc;--accent:#c2410c;--ok:#2f7d4f;--warn:#a15c00;--display:"Arial Narrow","Roboto Condensed",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12161b;--panel:#191e25;--ink:#e7eaee;--muted:#9aa3ad;--line:#2a313a;--accent:#e0682e;--ok:#4caf7a;--warn:#e0a040}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12161b;--panel:#191e25;--ink:#e7eaee;--muted:#9aa3ad;--line:#2a313a;--accent:#e0682e;--ok:#4caf7a;--warn:#e0a040}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+.top{background:var(--accent);color:#fff;padding:28px max(5vw,18px) 22px}
+.top h1{font:700 clamp(32px,7vw,46px)/1.05 var(--display);margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;max-width:60ch;opacity:.95}
+.top .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.top .cta a{background:#fff;color:var(--accent);font-weight:700;text-decoration:none;padding:10px 14px;border-radius:9px;min-height:44px;display:inline-flex;align-items:center}
+.top .cta a.ghost{background:transparent;color:#fff;border:2px solid #fff}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,18px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:7px 11px;border:1px solid var(--line);border-radius:999px}
+main{max-width:760px;margin:0 auto;padding:8px max(4vw,16px) 60px}
+section{padding-top:26px}
+h2{font:700 26px/1.1 var(--display);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.lead{color:var(--muted);margin:0 0 12px}
+ol.st{margin:0;padding:0;list-style:none;counter-reset:s;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+ol.st>li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+ol.st>li:first-child{border-top:0}
+ol.st>li::before{content:counter(s);font:700 15px var(--display);color:var(--accent);padding-top:2px}
+.ui{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.ui.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ui.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ui.dark{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ui svg{width:15px;height:15px}
+.chip{display:inline-block;font:700 14px var(--display);background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.box h3{font:700 18px var(--display);margin:0 0 6px}
+.box ol{margin:0;padding-left:20px}
+.tip{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--panel));padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0 0;font-size:15px}
+.tip b{color:var(--warn)}
+/* minischerm van de app */
+.phone{margin:14px auto 0;width:min(300px,100%);border:8px solid var(--ink);border-radius:26px;background:var(--panel);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.phone .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font:700 15px var(--display)}
+.phone .hd i{display:inline-block;width:54px;height:6px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.phone .hd i::after{content:"";position:absolute;inset:0 60% 0 0;background:var(--ok)}
+.phone .nx{margin:10px;border:2px solid var(--accent);border-radius:12px;padding:10px;font-size:13px}
+.phone .nx b{display:block;font:700 17px var(--display)}
+.phone .nx small{color:var(--accent);font:700 11px var(--display);letter-spacing:.04em}
+.phone .g{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.phone .g span{font-size:11px;font-weight:700;text-align:center;padding:6px 0;border-radius:6px;border:1px solid var(--line)}
+.phone .g .p{background:var(--accent);color:#fff;border-color:var(--accent)}.phone .g .o{background:var(--ok);color:#fff;border-color:var(--ok)}
+.phone .row{display:grid;grid-template-columns:30px 1fr 24px;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line);font-size:12px}
+.phone .row .c{width:22px;height:22px;border-radius:6px;border:2px solid var(--line)}
+.phone .row .c.on{background:var(--ok);border-color:var(--ok)}
+.phone .tb{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:7px 0;font-size:10px;font-weight:700;color:var(--muted)}
+.phone .tb .on{color:var(--accent)}
+.cap{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px;padding-top:14px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="top">
+ <h1>Handleiding BPV-app</h1>
+ <p>Plan je BPV-bezoeken, rijd de route, vink af en spreek je verslag in. Alles staat alleen op je eigen telefoon of laptop.</p>
+ <div class="cta"><a href="./">App openen</a><a class="ghost" href="animatie.html">Bekijk de animatie (1 min)</a></div>
+</header>
+<nav class="scroll" aria-label="Onderdelen">
+ <a href="#installeren">Installeren</a><a href="#lijst">Lijst invoeren</a><a href="#telefoon">Naar je telefoon</a><a href="#rijden">Route rijden</a><a href="#notities">Berichten</a><a href="#verslag">Verslag</a><a href="#backup">Back-up</a>
+</nav>
+<main>
+
+<section id="installeren">
+ <h2><span class="n">1</span>App op je telefoon zetten</h2>
+ <p class="lead">Scan de QR-code of open het adres, en zet de app op je beginscherm. Dan opent hij als een gewone app.</p>
+ <div class="two">
+  <div class="box"><h3>iPhone</h3><ol><li>Open de link in <b>Safari</b>.</li><li>Tik op <b>Deel</b> (vierkantje met pijl).</li><li>Kies <b>Zet op beginscherm</b> → <b>Voeg toe</b>.</li></ol></div>
+  <div class="box"><h3>Android</h3><ol><li>Open de link in <b>Chrome</b>.</li><li>Tik op het menu <b>⋮</b> rechtsboven.</li><li>Kies <b>Toevoegen aan startscherm</b>.</li></ol></div>
+ </div>
+ <p class="tip"><b>Belangrijk:</b> zet de app echt op je beginscherm. Een iPhone kan gegevens van losse websites na een week ongebruikt wissen; vanaf het beginscherm niet.</p>
+</section>
+
+<section id="lijst">
+ <h2><span class="n">2</span>Nieuwe lijst invoeren</h2>
+ <p class="lead">Het makkelijkst op je laptop. Gebruik de export <i>BPV Deelnames</i> of een eigen Excel met deelnemer, bedrijf en adres.</p>
+ <ol class="st">
+  <li><div>Ga naar <span class="ui">Beheer</span> en sleep je Excel-bestand in het vak, of kies het bestand.</div></li>
+  <li><div>Bij <b>Kolommen</b> staat een groen <span class="ui ok">in orde</span>? Dan hoef je niets te doen. Oranje: klap open en kies de juiste kolom.</div></li>
+  <li><div>Vul je <b>startadres</b> in (thuis of school) en klik op <span class="ui pri">Adressen zoeken en route berekenen</span>. Dit duurt ongeveer een seconde per adres.</div></li>
+  <li><div>Controleer de volgorde. <b>Oranje</b> nummers zijn alleen op postcode of plaats gevonden: sleep ze op de kaart naar de goede plek. Met de pijltjes ↑ ↓ verander je de volgorde.</div></li>
+  <li><div>Geef de lijst een naam en klik op <span class="ui ok">Opslaan en activeren</span>. Pas daarna werkt het menu op de kaart.</div></li>
+ </ol>
+ <p class="tip"><b>Tip:</b> adressen ver van je start (standaard meer dan 40 km) komen in een <b>aparte rit</b>. Stageplekken in het buitenland werken ook; een kolom <i>Land</i> helpt dan.</p>
+</section>
+
+<section id="telefoon">
+ <h2><span class="n">3</span>Lijst naar je telefoon of collega</h2>
+ <ol class="st">
+  <li><div>Klik in <span class="ui">Beheer</span> bij je lijst op <span class="ui">Delen</span>. Je krijgt een bestand <i>BPV-lijst ….json</i>.</div></li>
+  <li><div>Stuur dat bestand naar jezelf of een collega, bijvoorbeeld via Teams of mail.</div></li>
+  <li><div>Open op de telefoon de app → <span class="ui">Beheer</span> → <span class="ui">Lijst- of back-upbestand openen</span> en kies het bestand.</div></li>
+ </ol>
+ <p class="tip"><b>Privacy:</b> een lijstbestand bevat namen en adressen van studenten. Deel het alleen met collega's die het nodig hebben.</p>
+</section>
+
+<section id="rijden">
+ <h2><span class="n">4</span>Route rijden</h2>
+ <p class="lead">Op het tabblad <b>Route</b> staat bovenaan steeds je volgende bezoek.</p>
+ <ol class="st">
+  <li><div><span class="ui pri">Navigeer</span> opent Google Maps met het adres.</div></li>
+  <li><div><span class="ui">Bel</span> belt het bedrijf (als er een nummer bekend is).</div></li>
+  <li><div>Klaar? Tik op <span class="ui ok">Bezocht</span>. Het volgende bezoek schuift omhoog en het nummer op de kaart wordt groen.</div></li>
+  <li><div>Op <b>Kaart</b> tik je op een nummer <span class="chip">7</span> voor hetzelfde menu. Afvinken kan ook met het vakje achter elke regel.</div></li>
+ </ol>
+ <div class="phone" aria-hidden="true">
+  <div class="hd">BPV najaar <span style="font:600 11px system-ui;color:var(--muted)">3/27 <i></i></span></div>
+  <div class="nx"><small>VOLGEND BEZOEK · NR 4</small><b>Autobedrijf voorbeeld</b>Voorbeeldstraat 12, Sittard<div class="g"><span class="p">Navigeer</span><span>Bel</span><span>Bericht</span><span class="o">Bezocht</span></div></div>
+  <div class="row"><span class="chip" style="font-size:11px;background:var(--ok)">1</span><span style="text-decoration:line-through;opacity:.6">Garage A</span><span class="c on"></span></div>
+  <div class="row"><span class="chip" style="font-size:11px">4</span><span>Autobedrijf voorbeeld</span><span class="c"></span></div>
+  <div class="row"><span class="chip" style="font-size:11px">5</span><span>Garage B</span><span class="c"></span></div>
+  <div class="tb"><span class="on">Route</span><span>Kaart</span><span>Notities</span><span>Beheer</span></div>
+ </div>
+ <p class="cap">Zo ziet het tabblad Route eruit (voorbeeldgegevens).</p>
+</section>
+
+<section id="notities">
+ <h2><span class="n">5</span>Bericht inspreken</h2>
+ <ol class="st">
+  <li><div>Tik bij het bezoek op <span class="ui">Bericht</span>.</div></li>
+  <li><div>Tik in het tekstvak en gebruik de <b>microfoon op je toetsenbord</b>, of de knop <span class="ui">Inspreken</span> als die zichtbaar is.</div></li>
+  <li><div>Tik op <span class="ui pri">Opslaan</span>. Je kunt per student meerdere berichten bewaren, met datum en tijd.</div></li>
+ </ol>
+ <p class="tip"><b>Tip:</b> ben je onderbroken? Je half ingesproken tekst blijft als concept staan tot je opslaat.</p>
+</section>
+
+<section id="verslag">
+ <h2><span class="n">6</span>Word-verslag</h2>
+ <p class="lead">Ga naar <b>Notities</b> en tik op <span class="ui dark">Word-verslag downloaden</span>. Je krijgt één Word-bestand met per student alle berichten, het bedrijf en of het bezoek gedaan is.</p>
+</section>
+
+<section id="backup">
+ <h2><span class="n">7</span>Back-up maken</h2>
+ <p class="lead">De app bewaart alles alleen op het apparaat waar je hem gebruikt. Er is geen server.</p>
+ <ol class="st">
+  <li><div>Ga naar <span class="ui">Beheer</span> en tik op <span class="ui">Back-up maken</span>. Bewaar het bestand op een veilige plek (bijv. je OneDrive).</div></li>
+  <li><div>Nieuwe telefoon of gegevens kwijt? Open de app → <span class="ui">Lijst- of back-upbestand openen</span> → kies je back-up.</div></li>
+ </ol>
+ <p class="tip"><b>Let op:</b> Chrome, Edge en Safari bewaren elk hun eigen gegevens. Gebruik steeds dezelfde browser, of zet je back-up over.</p>
+</section>
+
+<footer>BPV-app · Autotechniek Vista college. Kaart © Esri en OpenStreetMap-bijdragers; adressen via PDOK en Photon.</footer>
+</main>
+</body></html>
